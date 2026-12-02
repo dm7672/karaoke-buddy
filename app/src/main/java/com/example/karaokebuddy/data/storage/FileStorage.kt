@@ -1,19 +1,20 @@
 package com.example.karaokebuddy.data.storage
 
-import com.example.karaokebuddy.data.json.json
-import com.example.karaokebuddy.data.json.parse
+import android.content.Context
+import com.example.karaokebuddy.data.json.songsFromJson
+import com.example.karaokebuddy.data.json.songsToJson
 import com.example.karaokebuddy.domain.model.Song
-import org.json.JSONArray
 import java.io.File
 import java.util.UUID
 
-class FileStorage(private val file: File) {
+class FileStorage internal constructor(private val file: File) {
+    constructor(context: Context) : this(File(context.filesDir, "songs.json"))
+
     private val items = linkedMapOf<UUID, Song>()
 
     val songs: List<Song>
         get() = items.values.toList()
 
-    // Песня с таким же uid заменяет предыдущую запись.
     fun add(song: Song) {
         items[song.uid] = song
     }
@@ -23,11 +24,8 @@ class FileStorage(private val file: File) {
     }
 
     fun save() {
-        val json = JSONArray()
-        for (song in items.values) {
-            json.put(song.json)
-        }
-        file.writeText(json.toString(2))
+        file.parentFile?.mkdirs()
+        file.writeText(songsToJson(items.values))
     }
 
     fun load() {
@@ -36,14 +34,7 @@ class FileStorage(private val file: File) {
             return
         }
 
-        val json = JSONArray(file.readText())
-        val loaded = linkedMapOf<UUID, Song>()
-        for (index in 0 until json.length()) {
-            val entry = json.optJSONObject(index) ?: continue
-            val song = parse(entry) ?: continue
-            loaded[song.uid] = song
-        }
-
+        val loaded = songsFromJson(file.readText()).associateBy { it.uid }
         items.clear()
         items.putAll(loaded)
     }
