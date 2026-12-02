@@ -4,7 +4,9 @@ import android.content.Context
 import com.example.karaokebuddy.data.json.songsFromJson
 import com.example.karaokebuddy.data.json.songsToJson
 import com.example.karaokebuddy.domain.model.Song
+import timber.log.Timber
 import java.io.File
+import java.io.IOException
 import java.time.Instant
 import java.util.UUID
 
@@ -40,18 +42,27 @@ class FileStorage internal constructor(
     }
 
     fun save() {
-        file.parentFile?.mkdirs()
-        file.writeText(songsToJson(items.values))
+        Timber.i("save: start, %d songs", items.size)
+        try {
+            file.parentFile?.mkdirs()
+            file.writeText(songsToJson(items.values))
+            Timber.i("save: done, %d bytes", file.length())
+        } catch (e: IOException) {
+            Timber.e(e, "save: failed")
+            throw e
+        }
     }
 
     fun load() {
         if (!file.exists()) {
             items.clear()
+            Timber.w("load: file does not exist, cleared the library")
             return
         }
 
         val loaded = songsFromJson(file.readText()).associateBy { it.uid }
         items.clear()
         items.putAll(loaded)
+        Timber.d("load: %d songs restored", items.size)
     }
 }
