@@ -1,6 +1,5 @@
 package com.example.karaokebuddy.data.storage
 
-import android.content.Context
 import com.example.karaokebuddy.data.json.songsFromJson
 import com.example.karaokebuddy.data.json.songsToJson
 import com.example.karaokebuddy.domain.model.Song
@@ -12,10 +11,8 @@ import java.util.UUID
 
 class FileStorage internal constructor(
     private val file: File,
-    private val now: () -> Instant = { Instant.now() },
+    private val now: () -> Instant,
 ) {
-    constructor(context: Context) : this(File(context.filesDir, "songs.json"))
-
     private val items = linkedMapOf<UUID, Song>()
 
     val songs: List<Song>

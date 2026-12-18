@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             KaraokeBuddyTheme {
-                KaraokeApp()
+                KaraokeApp((application as KaraokeBuddyApplication).graph.libraryStore)
             }
         }
     }

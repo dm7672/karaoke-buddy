@@ -31,12 +31,15 @@ import java.time.Instant
 @Composable
 internal fun SongLibraryScreen(
     songs: List<Song>,
+    canAdd: Boolean,
     onAdd: () -> Unit,
     onEdit: (Song) -> Unit,
     onRemove: (Song) -> Unit,
 ) {
     Scaffold(floatingActionButton = {
-        FloatingActionButton(onClick = onAdd) { Text("＋ Песня", Modifier.padding(horizontal = 16.dp)) }
+        if (canAdd) {
+            FloatingActionButton(onClick = onAdd) { Text("＋ Песня", Modifier.padding(horizontal = 16.dp)) }
+        }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
             Text("Библиотека", Modifier.padding(top = 16.dp), style = MaterialTheme.typography.headlineMedium)

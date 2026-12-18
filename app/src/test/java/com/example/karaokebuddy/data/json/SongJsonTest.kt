@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 import java.net.URI
+import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
 class SongJsonTest {
@@ -33,11 +34,11 @@ class SongJsonTest {
 
         val file = File.createTempFile("songs-", ".json")
         try {
-            val storage = FileStorage(file)
+            val storage = FileStorage(file) { Instant.now() }
             storage.add(original)
             storage.save()
 
-            val restoredStorage = FileStorage(file)
+            val restoredStorage = FileStorage(file) { Instant.now() }
             restoredStorage.load()
 
             assertEquals(original, restoredStorage.songs.single())
