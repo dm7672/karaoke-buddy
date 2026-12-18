@@ -5,10 +5,12 @@ import android.os.Debug
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.karaokebuddy.data.storage.FileStorage
 import com.example.karaokebuddy.domain.model.Song
 import com.example.karaokebuddy.domain.model.SongStatus
+import com.example.karaokebuddy.library.LibraryViewModel
 import com.example.karaokebuddy.ui.KaraokeApp
 import com.example.karaokebuddy.ui.theme.KaraokeBuddyTheme
 import timber.log.Timber
@@ -16,6 +18,10 @@ import java.io.File
 import java.time.Instant
 
 class MainActivity : ComponentActivity() {
+    private val libraryViewModel: LibraryViewModel by viewModels {
+        (application as KaraokeBuddyApplication).graph.libraryViewModelFactory
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -26,7 +32,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             KaraokeBuddyTheme {
-                KaraokeApp((application as KaraokeBuddyApplication).graph.libraryStore)
+                KaraokeApp(libraryViewModel)
             }
         }
     }

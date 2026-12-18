@@ -11,11 +11,12 @@ sealed class LibraryRequest : LibraryAction() {
 }
 
 sealed class LibraryUpdate : LibraryAction() {
-    data class Loaded(val songs: List<Song>) : LibraryUpdate()
+    object Loaded : LibraryUpdate()
     data class Changed(val songs: List<Song>) : LibraryUpdate()
     object LoadFailed : LibraryUpdate()
     object SaveFailed : LibraryUpdate()
     object RemoveFailed : LibraryUpdate()
+    object RefreshFailed : LibraryUpdate()
     object Unavailable : LibraryUpdate()
     object MessageShown : LibraryUpdate()
 }

@@ -14,14 +14,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.karaokebuddy.library.LibraryStore
+import com.example.karaokebuddy.library.LibraryViewModel
 import java.util.UUID
 
 private const val LIBRARY = "library"
 private const val EDIT_SONG = "song?uid={uid}"
 
 @Composable
-internal fun KaraokeApp(libraryStore: LibraryStore) {
+internal fun KaraokeApp(libraryViewModel: LibraryViewModel) {
     val nav = rememberNavController()
     val messages = remember { SnackbarHostState() }
 
@@ -29,7 +29,7 @@ internal fun KaraokeApp(libraryStore: LibraryStore) {
         NavHost(nav, LIBRARY, Modifier.padding(padding).consumeWindowInsets(padding)) {
             composable(LIBRARY) {
                 SongLibraryRoute(
-                    store = libraryStore,
+                    viewModel = libraryViewModel,
                     messages = messages,
                     onAdd = { nav.navigate("song") { launchSingleTop = true } },
                     onEdit = { nav.navigate("song?uid=${it.uid}") { launchSingleTop = true } },
@@ -43,7 +43,7 @@ internal fun KaraokeApp(libraryStore: LibraryStore) {
                     entry.arguments?.getString("uid") ?: UUID.randomUUID().toString()
                 }
                 EditSongRoute(
-                    store = libraryStore,
+                    viewModel = libraryViewModel,
                     messages = messages,
                     uid = uid,
                     onClose = { nav.popBackStack() },

@@ -49,6 +49,8 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.timber)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     testImplementation(libs.junit)
     // Android's JSONObject in local JVM tests needs a working implementation.
     testImplementation("org.json:json:20240303")

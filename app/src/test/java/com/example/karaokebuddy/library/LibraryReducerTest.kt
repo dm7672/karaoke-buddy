@@ -7,12 +7,12 @@ import org.junit.Test
 
 class LibraryReducerTest {
     @Test
-    fun loadedSongsAppearInState() {
+    fun changedSongsAppearInState() {
         val song = Song(name = "Кино — Группа крови", status = SongStatus.READY)
         val state = LibraryState()
 
-        val result = reduce(state, LibraryUpdate.Loaded(listOf(song)))
+        val result = reduce(state, LibraryUpdate.Changed(listOf(song)))
 
-        assertEquals(LibraryState(songs = listOf(song), loaded = true), result)
+        assertEquals(LibraryState(songs = listOf(song)), result)
     }
 }
