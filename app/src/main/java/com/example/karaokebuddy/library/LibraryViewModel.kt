@@ -49,11 +49,7 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
             return
         }
         send(LibraryUpdate.Loaded)
-        try {
-            repository.refreshFromBackend()
-        } catch (_: IOException) {
-            send(LibraryUpdate.RefreshFailed)
-        }
+        sync()
     }
 
     private suspend fun save(song: Song) {
@@ -61,7 +57,9 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
             repository.save(song)
         } catch (_: IOException) {
             send(LibraryUpdate.SaveFailed)
+            return
         }
+        sync()
     }
 
     private suspend fun remove(song: Song) {
@@ -69,6 +67,16 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
             repository.delete(song.uid)
         } catch (_: IOException) {
             send(LibraryUpdate.RemoveFailed)
+            return
+        }
+        sync()
+    }
+
+    private suspend fun sync() {
+        try {
+            repository.sync()
+        } catch (_: IOException) {
+            send(LibraryUpdate.SyncFailed)
         }
     }
 }

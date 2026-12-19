@@ -19,6 +19,9 @@ data class Song(
     val isFavorite: Boolean = false,
     val expiresAt: Instant? = null,
     val difficulty: SongDifficulty = SongDifficulty.NORMAL,
+    val createdAt: Instant = Instant.EPOCH,
+    val changedAt: Instant = Instant.EPOCH,
+    val isDeleted: Boolean = false,
 ) {
     fun lyricLines(): List<LyricLine> {
         val text = lyricsText ?: return emptyList()

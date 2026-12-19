@@ -16,7 +16,7 @@ sealed class LibraryUpdate : LibraryAction() {
     object LoadFailed : LibraryUpdate()
     object SaveFailed : LibraryUpdate()
     object RemoveFailed : LibraryUpdate()
-    object RefreshFailed : LibraryUpdate()
+    object SyncFailed : LibraryUpdate()
     object Unavailable : LibraryUpdate()
     object MessageShown : LibraryUpdate()
 }

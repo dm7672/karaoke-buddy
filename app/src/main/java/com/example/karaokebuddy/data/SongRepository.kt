@@ -2,10 +2,15 @@ package com.example.karaokebuddy.data
 
 import com.example.karaokebuddy.data.cache.SongCache
 import com.example.karaokebuddy.data.network.SongNetwork
+import com.example.karaokebuddy.data.network.UnsynchronizedException
 import com.example.karaokebuddy.domain.model.Song
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 class SongRepository(
@@ -13,6 +18,7 @@ class SongRepository(
     private val network: SongNetwork,
 ) {
     private val songs = MutableStateFlow<List<Song>>(emptyList())
+    private val mutex = Mutex()
 
     fun observeSongs(): Flow<List<Song>> = songs.asStateFlow()
 
@@ -20,22 +26,55 @@ class SongRepository(
         songs.value = cache.loadSongs()
     }
 
-    suspend fun getSong(uid: UUID): Song? = cache.loadSong(uid)
+    suspend fun getSong(uid: UUID): Song? = cache.loadSong(uid)?.takeIf { !it.isDeleted }
 
     suspend fun save(song: Song) {
-        cache.saveSong(song)
-        songs.value = cache.loadSongs()
-        network.sendSong(song)
+        mutex.withLock {
+            val old = cache.loadSong(song.uid)
+            val time = changeTime(old)
+            cache.saveSong(song.copy(createdAt = old?.createdAt ?: time, changedAt = time))
+            songs.value = cache.loadSongs()
+        }
     }
 
     suspend fun delete(uid: UUID) {
-        cache.removeSong(uid)
-        songs.value = cache.loadSongs()
-        network.removeSong(uid)
+        mutex.withLock {
+            val song = cache.loadSong(uid) ?: return
+            cache.saveSong(song.copy(changedAt = changeTime(song), isDeleted = true))
+            songs.value = cache.loadSongs()
+        }
     }
 
-    suspend fun refreshFromBackend() {
-        cache.saveSongs(network.loadSongs())
-        songs.value = cache.loadSongs()
+    suspend fun sync() {
+        mutex.withLock {
+            var done = false
+            try {
+                val local = cache.loadAll()
+                val synced = try {
+                    network.sendSongs(local.filter { !it.isDeleted })
+                } catch (_: UnsynchronizedException) {
+                    network.sendSongs(mergeSongs(network.loadSongs(), local))
+                }
+                cache.replaceSongs(withLocalFiles(synced, local))
+                done = true
+            } finally {
+                if (!done) network.forgetRevision()
+            }
+            songs.value = cache.loadSongs()
+        }
+    }
+
+    private fun changeTime(old: Song?): Instant {
+        val time = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val previous = old?.changedAt ?: return time
+        return if (time > previous) time else previous.plusSeconds(1)
+    }
+
+    private fun withLocalFiles(synced: List<Song>, local: List<Song>): List<Song> {
+        val localByUid = local.associateBy { it.uid }
+        return synced.map { song ->
+            val old = localByUid[song.uid]
+            song.copy(instrumentalPath = old?.instrumentalPath, vocalPath = old?.vocalPath)
+        }
     }
 }

@@ -11,6 +11,10 @@ class SongCache(private val storage: FileStorage) {
     private var loaded = false
 
     suspend fun loadSongs(): List<Song> {
+        return loadAll().filter { !it.isDeleted }
+    }
+
+    suspend fun loadAll(): List<Song> {
         return withContext(Dispatchers.IO) {
             synchronized(storage) {
                 storage.load()
@@ -20,10 +24,13 @@ class SongCache(private val storage: FileStorage) {
         }
     }
 
-    suspend fun saveSongs(songs: List<Song>) {
+    suspend fun replaceSongs(songs: List<Song>) {
         withContext(Dispatchers.IO) {
             synchronized(storage) {
                 loadIfNeeded()
+                for (song in storage.songs + storage.archivedSongs) {
+                    storage.remove(song.uid)
+                }
                 for (song in songs) {
                     storage.add(song)
                 }
@@ -46,16 +53,6 @@ class SongCache(private val storage: FileStorage) {
             synchronized(storage) {
                 loadIfNeeded()
                 storage.add(song)
-                write()
-            }
-        }
-    }
-
-    suspend fun removeSong(uid: UUID) {
-        withContext(Dispatchers.IO) {
-            synchronized(storage) {
-                loadIfNeeded()
-                storage.remove(uid)
                 write()
             }
         }
