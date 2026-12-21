@@ -9,8 +9,6 @@ import com.example.karaokebuddy.domain.model.Song
 import com.example.karaokebuddy.domain.model.SongStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -26,14 +24,12 @@ class SongRepository(
     private val audioDir: File,
     private val demo: DemoSong,
 ) {
-    private val songs = MutableStateFlow<List<Song>>(emptyList())
     private val mutex = Mutex()
 
-    fun observeSongs(): Flow<List<Song>> = songs.asStateFlow()
+    fun observeSongs(): Flow<List<Song>> = cache.observeSongs()
 
     suspend fun load() {
         if (cache.loadAll().isEmpty()) save(demo.copyTo(audioDir))
-        songs.value = cache.loadSongs()
     }
 
     suspend fun getSong(uid: UUID): Song? = cache.loadSong(uid)?.takeIf { !it.isDeleted }
@@ -43,7 +39,6 @@ class SongRepository(
             val old = cache.loadSong(song.uid)
             val time = changeTime(old)
             cache.saveSong(song.copy(createdAt = old?.createdAt ?: time, changedAt = time))
-            songs.value = cache.loadSongs()
         }
     }
 
@@ -51,7 +46,6 @@ class SongRepository(
         mutex.withLock {
             val song = cache.loadSong(uid) ?: return
             cache.saveSong(song.copy(changedAt = changeTime(song), isDeleted = true))
-            songs.value = cache.loadSongs()
         }
     }
 
@@ -71,7 +65,6 @@ class SongRepository(
             } finally {
                 if (!done) network.forgetRevision()
             }
-            songs.value = cache.loadSongs()
         }
     }
 
@@ -102,13 +95,12 @@ class SongRepository(
         }
     }
 
-    fun pendingKaraoke(): List<UUID> = songs.value.filter { it.jobId != null }.map { it.uid }
+    suspend fun pendingKaraoke(): List<UUID> = cache.loadAll().filter { !it.isDeleted && it.jobId != null }.map { it.uid }
 
     private suspend fun update(uid: UUID, change: (Song) -> Song) {
         mutex.withLock {
             val old = cache.loadSong(uid)?.takeIf { !it.isDeleted } ?: return
             cache.saveSong(change(old).copy(changedAt = changeTime(old)))
-            songs.value = cache.loadSongs()
         }
     }
 

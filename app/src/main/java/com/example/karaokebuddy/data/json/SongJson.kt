@@ -94,20 +94,30 @@ private fun parseLyrics(json: JSONObject): Pair<String?, List<LyricTiming>> {
     val text = if (json.isNull("lyricsText")) null else json.get("lyricsText")
     require(text == null || text is String)
 
-    val timings = mutableListOf<LyricTiming>()
-    if (!json.isNull("lyricTimings")) {
-        val entries = json.getJSONArray("lyricTimings")
-        for (index in 0 until entries.length()) {
-            val entry = entries.getJSONObject(index)
-            timings.add(LyricTiming(
-                startIndex = entry.getInt("startIndex"),
-                endIndex = entry.getInt("endIndex"),
-                startMs = entry.getLong("startMs"),
-                duration = Duration.parse(entry.getString("duration")),
-            ))
-        }
-    }
+    val timings = if (json.isNull("lyricTimings")) emptyList() else timingsFromJson(json.getJSONArray("lyricTimings"))
     return (text as String?) to timings
+}
+
+internal fun lyricTimingsToJson(timings: List<LyricTiming>): String {
+    return JSONArray(timings.map { it.json }).toString()
+}
+
+internal fun lyricTimingsFromJson(text: String): List<LyricTiming> {
+    return timingsFromJson(JSONArray(text))
+}
+
+private fun timingsFromJson(entries: JSONArray): List<LyricTiming> {
+    val timings = mutableListOf<LyricTiming>()
+    for (index in 0 until entries.length()) {
+        val entry = entries.getJSONObject(index)
+        timings.add(LyricTiming(
+            startIndex = entry.getInt("startIndex"),
+            endIndex = entry.getInt("endIndex"),
+            startMs = entry.getLong("startMs"),
+            duration = Duration.parse(entry.getString("duration")),
+        ))
+    }
+    return timings
 }
 
 private val LyricTiming.json: JSONObject

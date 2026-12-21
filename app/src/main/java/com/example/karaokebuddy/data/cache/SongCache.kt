@@ -1,76 +1,38 @@
 package com.example.karaokebuddy.data.cache
 
-import com.example.karaokebuddy.data.storage.FileStorage
+import android.database.sqlite.SQLiteException
 import com.example.karaokebuddy.domain.model.Song
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.io.IOException
 import java.util.UUID
 
-class SongCache(private val storage: FileStorage) {
-    private var loaded = false
-
-    suspend fun loadSongs(): List<Song> {
-        return loadAll().filter { !it.isDeleted }
+class SongCache(private val dao: SongDao) {
+    fun observeSongs(): Flow<List<Song>> {
+        return dao.observeSongs().map { songs -> songs.map { it.toSong() } }
     }
 
     suspend fun loadAll(): List<Song> {
-        return withContext(Dispatchers.IO) {
-            synchronized(storage) {
-                storage.load()
-                loaded = true
-                storage.songs + storage.archivedSongs
-            }
-        }
-    }
-
-    suspend fun replaceSongs(songs: List<Song>) {
-        withContext(Dispatchers.IO) {
-            synchronized(storage) {
-                loadIfNeeded()
-                for (song in storage.songs + storage.archivedSongs) {
-                    storage.remove(song.uid)
-                }
-                for (song in songs) {
-                    storage.add(song)
-                }
-                write()
-            }
-        }
+        return database { dao.loadAll().map { it.toSong() } }
     }
 
     suspend fun loadSong(uid: UUID): Song? {
-        return withContext(Dispatchers.IO) {
-            synchronized(storage) {
-                loadIfNeeded()
-                (storage.songs + storage.archivedSongs).firstOrNull { it.uid == uid }
-            }
-        }
+        return database { dao.loadSong(uid.toString())?.toSong() }
     }
 
     suspend fun saveSong(song: Song) {
-        withContext(Dispatchers.IO) {
-            synchronized(storage) {
-                loadIfNeeded()
-                storage.add(song)
-                write()
-            }
-        }
+        database { dao.saveSong(song.toEntity()) }
     }
 
-    private fun loadIfNeeded() {
-        if (!loaded) {
-            storage.load()
-            loaded = true
-        }
+    suspend fun replaceSongs(songs: List<Song>) {
+        database { dao.replaceSongs(songs.map { it.toEntity() }) }
     }
 
-    private fun write() {
+    private suspend fun <T> database(block: suspend () -> T): T {
         try {
-            storage.save()
-        } catch (e: IOException) {
-            storage.load()
-            throw e
+            return block()
+        } catch (e: SQLiteException) {
+            throw IOException(e)
         }
     }
 }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.util.UUID
@@ -20,9 +21,9 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            repository.observeSongs().collect { songs ->
-                send(LibraryUpdate.Changed(songs))
-            }
+            repository.observeSongs()
+                .catch { send(LibraryUpdate.LoadFailed) }
+                .collect { songs -> send(LibraryUpdate.Changed(songs)) }
         }
         send(LibraryRequest.Load)
     }
