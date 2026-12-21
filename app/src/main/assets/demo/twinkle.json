@@ -1,0 +1,595 @@
+{
+ "title": "Twinkle, Twinkle, Little Star",
+ "durationMs": 138020,
+ "lines": [
+  {
+   "startMs": 12260,
+   "text": "Twinkle, twinkle, little star,",
+   "words": [
+    {
+     "endMs": 13758,
+     "startMs": 12260,
+     "text": "Twinkle,"
+    },
+    {
+     "endMs": 15255,
+     "startMs": 13758,
+     "text": "twinkle,"
+    },
+    {
+     "endMs": 16718,
+     "startMs": 15255,
+     "text": "little"
+    },
+    {
+     "endMs": 17810,
+     "startMs": 16718,
+     "text": "star,"
+    }
+   ]
+  },
+  {
+   "startMs": 18216,
+   "text": "How I wonder what you are.",
+   "words": [
+    {
+     "endMs": 18982,
+     "startMs": 18216,
+     "text": "How"
+    },
+    {
+     "endMs": 19749,
+     "startMs": 19087,
+     "text": "I"
+    },
+    {
+     "endMs": 21281,
+     "startMs": 19783,
+     "text": "wonder"
+    },
+    {
+     "endMs": 22012,
+     "startMs": 21281,
+     "text": "what"
+    },
+    {
+     "endMs": 22709,
+     "startMs": 22012,
+     "text": "you"
+    },
+    {
+     "endMs": 23800,
+     "startMs": 22813,
+     "text": "are."
+    }
+   ]
+  },
+  {
+   "startMs": 24346,
+   "text": "Up above the world so high,",
+   "words": [
+    {
+     "endMs": 25008,
+     "startMs": 24346,
+     "text": "Up"
+    },
+    {
+     "endMs": 26471,
+     "startMs": 25112,
+     "text": "above"
+    },
+    {
+     "endMs": 27237,
+     "startMs": 26505,
+     "text": "the"
+    },
+    {
+     "endMs": 28003,
+     "startMs": 27272,
+     "text": "world"
+    },
+    {
+     "endMs": 28700,
+     "startMs": 28038,
+     "text": "so"
+    },
+    {
+     "endMs": 30050,
+     "startMs": 28735,
+     "text": "high,"
+    }
+   ]
+  },
+  {
+   "startMs": 30337,
+   "text": "Like a diamond in the sky.",
+   "words": [
+    {
+     "endMs": 30999,
+     "startMs": 30337,
+     "text": "Like"
+    },
+    {
+     "endMs": 31730,
+     "startMs": 31103,
+     "text": "a"
+    },
+    {
+     "endMs": 33297,
+     "startMs": 31765,
+     "text": "diamond"
+    },
+    {
+     "endMs": 33994,
+     "startMs": 33367,
+     "text": "in"
+    },
+    {
+     "endMs": 34760,
+     "startMs": 34029,
+     "text": "the"
+    },
+    {
+     "endMs": 36223,
+     "startMs": 34760,
+     "text": "sky."
+    }
+   ]
+  },
+  {
+   "startMs": 36223,
+   "text": "Twinkle, twinkle, little star,",
+   "words": [
+    {
+     "endMs": 37756,
+     "startMs": 36223,
+     "text": "Twinkle,"
+    },
+    {
+     "endMs": 39358,
+     "startMs": 37790,
+     "text": "twinkle,"
+    },
+    {
+     "endMs": 40751,
+     "startMs": 39358,
+     "text": "little"
+    },
+    {
+     "endMs": 42214,
+     "startMs": 40751,
+     "text": "star,"
+    }
+   ]
+  },
+  {
+   "startMs": 42249,
+   "text": "How I wonder what you are.",
+   "words": [
+    {
+     "endMs": 42945,
+     "startMs": 42249,
+     "text": "How"
+    },
+    {
+     "endMs": 43746,
+     "startMs": 43050,
+     "text": "I"
+    },
+    {
+     "endMs": 45244,
+     "startMs": 43781,
+     "text": "wonder"
+    },
+    {
+     "endMs": 46010,
+     "startMs": 45279,
+     "text": "what"
+    },
+    {
+     "endMs": 46672,
+     "startMs": 46045,
+     "text": "you"
+    },
+    {
+     "endMs": 48790,
+     "startMs": 46811,
+     "text": "are."
+    }
+   ]
+  },
+  {
+   "startMs": 54300,
+   "text": "When the blazing sun is gone,",
+   "words": [
+    {
+     "endMs": 54996,
+     "startMs": 54300,
+     "text": "When"
+    },
+    {
+     "endMs": 55380,
+     "startMs": 55031,
+     "text": "the"
+    },
+    {
+     "endMs": 57226,
+     "startMs": 55763,
+     "text": "blazing"
+    },
+    {
+     "endMs": 58027,
+     "startMs": 57260,
+     "text": "sun"
+    },
+    {
+     "endMs": 58723,
+     "startMs": 58096,
+     "text": "is"
+    },
+    {
+     "endMs": 60256,
+     "startMs": 58758,
+     "text": "gone,"
+    }
+   ]
+  },
+  {
+   "startMs": 60325,
+   "text": "When he nothing shines upon,",
+   "words": [
+    {
+     "endMs": 61022,
+     "startMs": 60325,
+     "text": "When"
+    },
+    {
+     "endMs": 61788,
+     "startMs": 61057,
+     "text": "he"
+    },
+    {
+     "endMs": 63251,
+     "startMs": 61788,
+     "text": "nothing"
+    },
+    {
+     "endMs": 64052,
+     "startMs": 63286,
+     "text": "shines"
+    },
+    {
+     "endMs": 66281,
+     "startMs": 64157,
+     "text": "upon,"
+    }
+   ]
+  },
+  {
+   "startMs": 66281,
+   "text": "Then you show your little light,",
+   "words": [
+    {
+     "endMs": 66943,
+     "startMs": 66281,
+     "text": "Then"
+    },
+    {
+     "endMs": 67709,
+     "startMs": 67013,
+     "text": "you"
+    },
+    {
+     "endMs": 68510,
+     "startMs": 67744,
+     "text": "show"
+    },
+    {
+     "endMs": 69277,
+     "startMs": 68545,
+     "text": "your"
+    },
+    {
+     "endMs": 70774,
+     "startMs": 69311,
+     "text": "little"
+    },
+    {
+     "endMs": 72202,
+     "startMs": 70809,
+     "text": "light,"
+    }
+   ]
+  },
+  {
+   "startMs": 72237,
+   "text": "Twinkle, twinkle, all the night.",
+   "words": [
+    {
+     "endMs": 73804,
+     "startMs": 72237,
+     "text": "Twinkle,"
+    },
+    {
+     "endMs": 75233,
+     "startMs": 73804,
+     "text": "twinkle,"
+    },
+    {
+     "endMs": 76068,
+     "startMs": 75372,
+     "text": "all"
+    },
+    {
+     "endMs": 76800,
+     "startMs": 76068,
+     "text": "the"
+    },
+    {
+     "endMs": 78263,
+     "startMs": 76800,
+     "text": "night."
+    }
+   ]
+  },
+  {
+   "startMs": 78263,
+   "text": "Twinkle, twinkle, little star,",
+   "words": [
+    {
+     "endMs": 79760,
+     "startMs": 78263,
+     "text": "Twinkle,"
+    },
+    {
+     "endMs": 81188,
+     "startMs": 79760,
+     "text": "twinkle,"
+    },
+    {
+     "endMs": 82721,
+     "startMs": 81188,
+     "text": "little"
+    },
+    {
+     "endMs": 83740,
+     "startMs": 82756,
+     "text": "star,"
+    }
+   ]
+  },
+  {
+   "startMs": 84323,
+   "text": "How I wonder what you are.",
+   "words": [
+    {
+     "endMs": 85020,
+     "startMs": 84323,
+     "text": "How"
+    },
+    {
+     "endMs": 85821,
+     "startMs": 85124,
+     "text": "I"
+    },
+    {
+     "endMs": 87319,
+     "startMs": 85821,
+     "text": "wonder"
+    },
+    {
+     "endMs": 88050,
+     "startMs": 87353,
+     "text": "what"
+    },
+    {
+     "endMs": 88712,
+     "startMs": 88085,
+     "text": "you"
+    },
+    {
+     "endMs": 91140,
+     "startMs": 88816,
+     "text": "are."
+    }
+   ]
+  },
+  {
+   "startMs": 96200,
+   "text": "Twinkle, twinkle, little star,",
+   "words": [
+    {
+     "endMs": 97802,
+     "startMs": 96200,
+     "text": "Twinkle,"
+    },
+    {
+     "endMs": 99265,
+     "startMs": 97837,
+     "text": "twinkle,"
+    },
+    {
+     "endMs": 100728,
+     "startMs": 99300,
+     "text": "little"
+    },
+    {
+     "endMs": 101930,
+     "startMs": 100728,
+     "text": "star,"
+    }
+   ]
+  },
+  {
+   "startMs": 102226,
+   "text": "How I wonder what you are.",
+   "words": [
+    {
+     "endMs": 102957,
+     "startMs": 102226,
+     "text": "How"
+    },
+    {
+     "endMs": 103758,
+     "startMs": 103062,
+     "text": "I"
+    },
+    {
+     "endMs": 105291,
+     "startMs": 103793,
+     "text": "wonder"
+    },
+    {
+     "endMs": 105918,
+     "startMs": 105326,
+     "text": "what"
+    },
+    {
+     "endMs": 106684,
+     "startMs": 106057,
+     "text": "you"
+    },
+    {
+     "endMs": 108110,
+     "startMs": 106788,
+     "text": "are."
+    }
+   ]
+  },
+  {
+   "startMs": 108286,
+   "text": "Up above the world so high,",
+   "words": [
+    {
+     "endMs": 109018,
+     "startMs": 108286,
+     "text": "Up"
+    },
+    {
+     "endMs": 110481,
+     "startMs": 109087,
+     "text": "above"
+    },
+    {
+     "endMs": 111282,
+     "startMs": 110515,
+     "text": "the"
+    },
+    {
+     "endMs": 112013,
+     "startMs": 111351,
+     "text": "world"
+    },
+    {
+     "endMs": 112744,
+     "startMs": 112048,
+     "text": "so"
+    },
+    {
+     "endMs": 114103,
+     "startMs": 112779,
+     "text": "high,"
+    }
+   ]
+  },
+  {
+   "startMs": 114312,
+   "text": "Like a diamond in the sky.",
+   "words": [
+    {
+     "endMs": 115008,
+     "startMs": 114312,
+     "text": "Like"
+    },
+    {
+     "endMs": 115705,
+     "startMs": 115113,
+     "text": "a"
+    },
+    {
+     "endMs": 117238,
+     "startMs": 115740,
+     "text": "diamond"
+    },
+    {
+     "endMs": 118004,
+     "startMs": 117307,
+     "text": "in"
+    },
+    {
+     "endMs": 118735,
+     "startMs": 118004,
+     "text": "the"
+    },
+    {
+     "endMs": 120010,
+     "startMs": 118735,
+     "text": "sky."
+    }
+   ]
+  },
+  {
+   "startMs": 120268,
+   "text": "Twinkle, twinkle, little star,",
+   "words": [
+    {
+     "endMs": 121800,
+     "startMs": 120268,
+     "text": "Twinkle,"
+    },
+    {
+     "endMs": 123228,
+     "startMs": 121800,
+     "text": "twinkle,"
+    },
+    {
+     "endMs": 124726,
+     "startMs": 123228,
+     "text": "little"
+    },
+    {
+     "endMs": 126060,
+     "startMs": 124761,
+     "text": "star,"
+    }
+   ]
+  },
+  {
+   "startMs": 126258,
+   "text": "How I wonder what you are.",
+   "words": [
+    {
+     "endMs": 127025,
+     "startMs": 126258,
+     "text": "How"
+    },
+    {
+     "endMs": 127756,
+     "startMs": 127164,
+     "text": "I"
+    },
+    {
+     "endMs": 129323,
+     "startMs": 127756,
+     "text": "wonder"
+    },
+    {
+     "endMs": 130090,
+     "startMs": 129323,
+     "text": "what"
+    },
+    {
+     "endMs": 131587,
+     "startMs": 130299,
+     "text": "you"
+    },
+    {
+     "endMs": 134690,
+     "startMs": 131692,
+     "text": "are."
+    }
+   ]
+  }
+ ],
+ "instrumentalUrl": "demo/twinkle.m4a"
+}

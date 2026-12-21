@@ -1,14 +1,20 @@
 package com.example.karaokebuddy.data
 
 import com.example.karaokebuddy.data.cache.SongCache
+import com.example.karaokebuddy.data.network.JobFailedException
+import com.example.karaokebuddy.data.network.JobNetwork
 import com.example.karaokebuddy.data.network.SongNetwork
 import com.example.karaokebuddy.data.network.UnsynchronizedException
 import com.example.karaokebuddy.domain.model.Song
+import com.example.karaokebuddy.domain.model.SongStatus
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
@@ -16,6 +22,9 @@ import java.util.UUID
 class SongRepository(
     private val cache: SongCache,
     private val network: SongNetwork,
+    private val jobs: JobNetwork,
+    private val audioDir: File,
+    private val demo: DemoSong,
 ) {
     private val songs = MutableStateFlow<List<Song>>(emptyList())
     private val mutex = Mutex()
@@ -23,6 +32,7 @@ class SongRepository(
     fun observeSongs(): Flow<List<Song>> = songs.asStateFlow()
 
     suspend fun load() {
+        if (cache.loadAll().isEmpty()) save(demo.copyTo(audioDir))
         songs.value = cache.loadSongs()
     }
 
@@ -55,11 +65,49 @@ class SongRepository(
                 } catch (_: UnsynchronizedException) {
                     network.sendSongs(mergeSongs(network.loadSongs(), local))
                 }
-                cache.replaceSongs(withLocalFiles(synced, local))
+                cache.replaceSongs(withLocalFields(synced, local))
+                deleteRemovedFiles(synced, local)
                 done = true
             } finally {
                 if (!done) network.forgetRevision()
             }
+            songs.value = cache.loadSongs()
+        }
+    }
+
+    suspend fun startKaraoke(uid: UUID) {
+        val song = getSong(uid) ?: return
+        val jobId = jobs.start(song)
+        update(uid) { it.copy(status = SongStatus.PROCESSING, jobId = jobId) }
+    }
+
+    suspend fun finishKaraoke(uid: UUID, onProgress: (Int) -> Unit) {
+        val jobId = getSong(uid)?.jobId ?: return
+        val file = File(audioDir, "$uid.m4a")
+        val karaoke = try {
+            jobs.await(jobId, onProgress)
+            jobs.download(jobId, file)
+        } catch (e: JobFailedException) {
+            update(uid) { it.copy(status = SongStatus.ERROR, jobId = null) }
+            throw e
+        }
+        update(uid) {
+            it.copy(
+                status = SongStatus.READY,
+                jobId = null,
+                lyricsText = karaoke.lyricsText,
+                lyricTimings = karaoke.lyricTimings,
+                instrumentalPath = file,
+            )
+        }
+    }
+
+    fun pendingKaraoke(): List<UUID> = songs.value.filter { it.jobId != null }.map { it.uid }
+
+    private suspend fun update(uid: UUID, change: (Song) -> Song) {
+        mutex.withLock {
+            val old = cache.loadSong(uid)?.takeIf { !it.isDeleted } ?: return
+            cache.saveSong(change(old).copy(changedAt = changeTime(old)))
             songs.value = cache.loadSongs()
         }
     }
@@ -70,11 +118,26 @@ class SongRepository(
         return if (time > previous) time else previous.plusSeconds(1)
     }
 
-    private fun withLocalFiles(synced: List<Song>, local: List<Song>): List<Song> {
+    private suspend fun deleteRemovedFiles(synced: List<Song>, local: List<Song>) {
+        val kept = synced.map { it.uid }.toSet()
+        withContext(Dispatchers.IO) {
+            for (song in local) {
+                if (song.uid !in kept) song.instrumentalPath?.delete()
+            }
+        }
+    }
+
+    private fun withLocalFields(synced: List<Song>, local: List<Song>): List<Song> {
         val localByUid = local.associateBy { it.uid }
         return synced.map { song ->
             val old = localByUid[song.uid]
-            song.copy(instrumentalPath = old?.instrumentalPath, vocalPath = old?.vocalPath)
+            val stuck = song.status == SongStatus.PROCESSING && old?.jobId == null
+            song.copy(
+                status = if (stuck) SongStatus.ERROR else song.status,
+                instrumentalPath = old?.instrumentalPath,
+                vocalPath = old?.vocalPath,
+                jobId = old?.jobId,
+            )
         }
     }
 }

@@ -8,7 +8,7 @@ import org.json.JSONObject
 import java.time.DateTimeException
 import java.time.Instant
 
-private val localKeys = listOf("instrumentalPath", "vocalPath", "createdAt", "changedAt", "isDeleted")
+private val localKeys = listOf("instrumentalPath", "vocalPath", "createdAt", "changedAt", "isDeleted", "jobId")
 
 fun Song.toStorageObject(installationId: String): StorageObject {
     val payload = json

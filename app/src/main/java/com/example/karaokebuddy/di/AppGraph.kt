@@ -3,9 +3,12 @@ package com.example.karaokebuddy.di
 import android.content.Context
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.karaokebuddy.data.DemoSong
 import com.example.karaokebuddy.data.SongRepository
 import com.example.karaokebuddy.data.cache.SongCache
 import com.example.karaokebuddy.data.network.AuthInterceptor
+import com.example.karaokebuddy.data.network.JobApi
+import com.example.karaokebuddy.data.network.JobNetwork
 import com.example.karaokebuddy.data.network.LibraryCredentials
 import com.example.karaokebuddy.data.network.SongApi
 import com.example.karaokebuddy.data.network.SongNetwork
@@ -26,14 +29,15 @@ class AppGraph(context: Context) {
     private val client = OkHttpClient.Builder()
         .addInterceptor(AuthInterceptor(credentials))
         .build()
-    private val api = Retrofit.Builder()
+    private val retrofit = Retrofit.Builder()
         .baseUrl("https://karaokebuddy.online/v1/")
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
         .build()
-        .create(SongApi::class.java)
-    private val network = SongNetwork(api, credentials, gson)
-    private val repository = SongRepository(cache, network)
+    private val network = SongNetwork(retrofit.create(SongApi::class.java), credentials, gson)
+    private val jobs = JobNetwork(retrofit.create(JobApi::class.java), gson)
+    private val demo = DemoSong(context.assets, gson)
+    private val repository = SongRepository(cache, network, jobs, File(context.filesDir, "karaoke"), demo)
     val libraryViewModelFactory = viewModelFactory {
         initializer { LibraryViewModel(repository) }
     }

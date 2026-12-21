@@ -25,15 +25,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.karaokebuddy.domain.model.Song
+import com.example.karaokebuddy.domain.model.SongStatus
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.util.UUID
 
 @Composable
 internal fun SongLibraryScreen(
     songs: List<Song>,
+    progress: Map<UUID, Int>,
     canAdd: Boolean,
     onAdd: () -> Unit,
     onEdit: (Song) -> Unit,
+    onSing: (Song) -> Unit,
     onRemove: (Song) -> Unit,
 ) {
     Scaffold(floatingActionButton = {
@@ -50,7 +54,13 @@ internal fun SongLibraryScreen(
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(songs, key = { it.uid.toString() }) { song ->
-                        SongRow(song, onEdit = { onEdit(song) }, onRemove = { onRemove(song) })
+                        SongRow(
+                            song = song,
+                            progress = progress[song.uid],
+                            onEdit = { onEdit(song) },
+                            onSing = { onSing(song) },
+                            onRemove = { onRemove(song) },
+                        )
                     }
                     item { Box(Modifier.padding(bottom = 80.dp)) }
                 }
@@ -60,7 +70,7 @@ internal fun SongLibraryScreen(
 }
 
 @Composable
-private fun SongRow(song: Song, onEdit: () -> Unit, onRemove: () -> Unit) {
+private fun SongRow(song: Song, progress: Int?, onEdit: () -> Unit, onSing: () -> Unit, onRemove: () -> Unit) {
     val state = rememberSwipeToDismissBoxState()
     val scope = rememberCoroutineScope()
     SwipeToDismissBox(
@@ -82,6 +92,14 @@ private fun SongRow(song: Song, onEdit: () -> Unit, onRemove: () -> Unit) {
                     Text(song.name, style = MaterialTheme.typography.titleMedium)
                 }
                 if (song.expiresAt?.let { it <= Instant.now() } == true) Text("В архиве")
+                when (song.status) {
+                    SongStatus.PROCESSING -> Text("Обработка: ${progress ?: 0}%")
+                    SongStatus.ERROR -> Text("Ошибка обработки", color = MaterialTheme.colorScheme.error)
+                    else -> {}
+                }
+                if (song.status == SongStatus.READY && song.instrumentalPath != null) {
+                    TextButton(onClick = onSing) { Text("Петь") }
+                }
             }
         }
     }

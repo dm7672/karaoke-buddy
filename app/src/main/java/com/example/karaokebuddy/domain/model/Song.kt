@@ -22,6 +22,7 @@ data class Song(
     val createdAt: Instant = Instant.EPOCH,
     val changedAt: Instant = Instant.EPOCH,
     val isDeleted: Boolean = false,
+    val jobId: String? = null,
 ) {
     fun lyricLines(): List<LyricLine> {
         val text = lyricsText ?: return emptyList()

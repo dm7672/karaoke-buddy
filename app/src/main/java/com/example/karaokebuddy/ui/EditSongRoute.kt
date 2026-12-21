@@ -25,10 +25,12 @@ internal fun EditSongRoute(
     EditSongScreen(
         song = song,
         isNew = existing == null,
+        progress = state.progress[song.uid],
         onBack = onClose,
         onSave = {
             viewModel.send(LibraryRequest.Save(it))
             onClose()
         },
+        onPrepare = { viewModel.send(LibraryRequest.Prepare(it)) },
     )
 }

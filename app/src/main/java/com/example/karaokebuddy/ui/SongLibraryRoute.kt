@@ -14,14 +14,17 @@ internal fun SongLibraryRoute(
     messages: SnackbarHostState,
     onAdd: () -> Unit,
     onEdit: (Song) -> Unit,
+    onSing: (Song) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LibraryMessages(viewModel, messages)
     SongLibraryScreen(
         songs = state.songs,
+        progress = state.progress,
         canAdd = state.loaded,
         onAdd = onAdd,
         onEdit = onEdit,
+        onSing = onSing,
         onRemove = { viewModel.send(LibraryRequest.Remove(it)) },
     )
 }

@@ -53,6 +53,7 @@ fun Song.Companion.parse(json: JSONObject): Song? = try {
         createdAt = json.optionalNonBlankString("createdAt")?.let(Instant::parse) ?: Instant.EPOCH,
         changedAt = json.optionalNonBlankString("changedAt")?.let(Instant::parse) ?: Instant.EPOCH,
         isDeleted = json.optBoolean("isDeleted", false),
+        jobId = json.optionalNonBlankString("jobId"),
     )
 } catch (_: JSONException) {
     null
@@ -86,6 +87,7 @@ val Song.json: JSONObject
         if (createdAt != Instant.EPOCH) put("createdAt", createdAt.toString())
         if (changedAt != Instant.EPOCH) put("changedAt", changedAt.toString())
         if (isDeleted) put("isDeleted", true)
+        jobId?.let { put("jobId", it) }
     }
 
 private fun parseLyrics(json: JSONObject): Pair<String?, List<LyricTiming>> {

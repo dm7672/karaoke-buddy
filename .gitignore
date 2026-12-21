@@ -19,3 +19,6 @@ Thumbs.db
 *.flac
 *.m4a
 *.lrc
+
+# Built-in demo song: CC BY recording, see README
+!app/src/main/assets/demo/twinkle.m4a

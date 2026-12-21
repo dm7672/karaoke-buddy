@@ -19,6 +19,7 @@ import java.util.UUID
 
 private const val LIBRARY = "library"
 private const val EDIT_SONG = "song?uid={uid}"
+private const val KARAOKE = "karaoke/{uid}"
 
 @Composable
 internal fun KaraokeApp(libraryViewModel: LibraryViewModel) {
@@ -33,6 +34,14 @@ internal fun KaraokeApp(libraryViewModel: LibraryViewModel) {
                     messages = messages,
                     onAdd = { nav.navigate("song") { launchSingleTop = true } },
                     onEdit = { nav.navigate("song?uid=${it.uid}") { launchSingleTop = true } },
+                    onSing = { nav.navigate("karaoke/${it.uid}") { launchSingleTop = true } },
+                )
+            }
+            composable(KARAOKE) { entry ->
+                KaraokeRoute(
+                    viewModel = libraryViewModel,
+                    uid = entry.arguments?.getString("uid").orEmpty(),
+                    onClose = { nav.popBackStack() },
                 )
             }
             composable(

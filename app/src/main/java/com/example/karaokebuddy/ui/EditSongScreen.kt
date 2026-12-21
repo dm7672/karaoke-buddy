@@ -21,6 +21,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -67,8 +68,10 @@ private val presets = listOf(
 internal fun EditSongScreen(
     song: Song,
     isNew: Boolean,
+    progress: Int?,
     onBack: () -> Unit,
     onSave: (Song) -> Unit,
+    onPrepare: (Song) -> Unit,
 ) {
     val zone = ZoneId.systemDefault()
     var name by rememberSaveable { mutableStateOf(song.name) }
@@ -140,7 +143,14 @@ internal fun EditSongScreen(
                 })
                 ColorFields(color) { color = it }
                 DifficultyFields(difficulty) { difficulty = it }
-                Button(onClick = { onSave(editedSong()) }, enabled = canSave) { Text("Сохранить") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onSave(editedSong()) }, enabled = canSave) { Text("Сохранить") }
+                    OutlinedButton(
+                        onClick = { onPrepare(editedSong()) },
+                        enabled = canSave && song.status != SongStatus.PROCESSING,
+                    ) { Text("Сохранить и подготовить") }
+                }
+                KaraokeFields(song, sourceUrl != null, progress)
                 if (!song.lyricsText.isNullOrEmpty()) Lyrics(song)
             }
         }
@@ -204,6 +214,17 @@ private fun DifficultyFields(current: String, onSelected: (String) -> Unit) {
 }
 
 @Composable
+private fun KaraokeFields(song: Song, hasLink: Boolean, progress: Int?) {
+    Text("Караоке", style = MaterialTheme.typography.titleSmall)
+    if (song.status == SongStatus.PROCESSING) {
+        Text("Сервер готовит песню: ${progress ?: 0}%")
+        return
+    }
+    Text(if (hasLink) "Источник: ссылка" else "Источник: поиск по названию")
+    if (song.status == SongStatus.ERROR) Text("Не получилось, попробуйте ещё раз", color = MaterialTheme.colorScheme.error)
+}
+
+@Composable
 private fun Lyrics(song: Song) {
     HorizontalDivider()
     Text("Текст песни", style = MaterialTheme.typography.titleMedium)
@@ -222,6 +243,6 @@ private fun Lyrics(song: Song) {
 @Composable
 private fun EditSongPreview() {
     KaraokeBuddyTheme {
-        EditSongScreen(Song(name = "Ночной поезд", status = SongStatus.QUEUED), false, {}, {})
+        EditSongScreen(Song(name = "Ночной поезд", status = SongStatus.QUEUED), false, null, {}, {}, {})
     }
 }
